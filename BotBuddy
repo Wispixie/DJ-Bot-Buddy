@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dreamjourney Creator</title>
+  <style>
+    :root {
+      font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      line-height: 1.5;
+      font-weight: 400;
+      color-scheme: dark;
+      color: rgba(255, 255, 255, 0.87);
+      background-color: #0d1117;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      min-width: 320px;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #1a2035 0%, #0d1117 100%);
+      padding: 2rem;
+      box-sizing: border-box;
+    }
+
+    #app {
+      width: 100%;
+      max-width: 1000px;
+      text-align: center;
+    }
+
+    h1 {
+      font-size: 3.2em;
+      line-height: 1.1;
+      background: linear-gradient(90deg, #bb86fc, #7928ca);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.5em;
+      text-shadow: 0 4px 10px rgba(187, 134, 252, 0.3);
+    }
+
+    .container {
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(10px);
+      padding: 2em;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .card:hover {
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.7);
+    }
+
+    .tabs {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .tab-btn {
+      padding: 0.8em 2em;
+      font-size: 1em;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #fff;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .tab-btn.active {
+      background: #bb86fc;
+      color: #000;
+      border-color: #bb86fc;
+      box-shadow: 0 0 15px rgba(187, 134, 252, 0.5);
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      text-align: left;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .input-group label {
+      font-weight: 600;
+      color: #a0a0a0;
+      font-size: 0.9em;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    input[type="password"],
+    textarea {
+      width: 100%;
+      padding: 1em;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(0, 0, 0, 0.2);
+      color: #fff;
+      font-family: inherit;
+      font-size: 1em;
+      box-sizing: border-box;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    input[type="password"]:focus,
+    textarea:focus {
+      outline: none;
+      border-color: #bb86fc;
+      box-shadow: 0 0 0 2px rgba(187, 134, 252, 0.3);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 150px;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 1rem;
+    }
+
+    button.primary-btn {
+      flex: 1;
+      padding: 1em 2em;
+      font-size: 1.1em;
+      font-weight: bold;
+      background: linear-gradient(90deg, #bb86fc, #7928ca);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 15px rgba(187, 134, 252, 0.4);
+    }
+
+    button.primary-btn:hover {
+      transform: scale(1.02);
+      box-shadow: 0 6px 20px rgba(187, 134, 252, 0.6);
+    }
+
+    button.primary-btn:disabled {
+      background: #444;
+      color: #888;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    button.secondary-btn {
+      padding: 1em 1.5em;
+      font-size: 1em;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.1);
+      color: white;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    button.secondary-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .output-section {
+      text-align: left;
+      margin-top: 2rem;
+      display: none;
+    }
+
+    .output-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .token-count {
+      font-size: 0.9em;
+      color: #bb86fc;
+      background: rgba(187, 134, 252, 0.1);
+      padding: 0.4em 0.8em;
+      border-radius: 20px;
+      border: 1px solid rgba(187, 134, 252, 0.2);
+    }
+
+    pre {
+      background: #010409;
+      padding: 1.5em;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      position: relative;
+      font-size: 0.9em;
+      line-height: 1.6;
+      margin: 0;
+    }
+
+    .error {
+      color: #ff6b6b;
+      text-align: left;
+      margin: 0 0 1rem 0;
+      display: none;
+    }
+
+    #file-input {
+      display: none;
+    }
+  </style>
+
+  <!-- Import maps for ESM module loading in browser -->
+  <script type="importmap">
+    {
+      "imports": {
+        "@google/generative-ai": "https://esm.run/@google/generative-ai"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="app">
+    <h1>Dreamjourney Creator</h1>
+    
+    <div class="tabs">
+      <button class="tab-btn active" id="tab-persona" onclick="switchTab('persona')">Persona Builder</button>
+      <button class="tab-btn" id="tab-lorebook" onclick="switchTab('lorebook')">Lorebook Builder</button>
+    </div>
+
+    <div class="container">
+      <div class="card">
+        <div class="input-group">
+          <label>Gemini API Key</label>
+          <input type="password" id="api-key" placeholder="AIzaSy...">
+        </div>
+
+        <div class="input-group">
+          <label id="input-label">Raw Character Text</label>
+          <textarea id="input-text" placeholder="Paste your raw text here..."></textarea>
+        </div>
+
+        <p class="error" id="error-msg"></p>
+
+        <div class="btn-row">
+          <button class="primary-btn" id="generate-btn" onclick="generateContent()">Generate Persona</button>
+          <button class="secondary-btn" style="display: none;" id="export-btn" onclick="exportJson()">Export JSON</button>
+          <button class="secondary-btn" style="display: none;" id="import-btn" onclick="document.getElementById('file-input').click()">Import JSON</button>
+          <input type="file" id="file-input" accept=".json" onchange="importJson(event)">
+        </div>
+      </div>
+
+      <div class="card output-section" id="output-section">
+        <div class="output-header">
+          <h3 id="output-title">Generated Persona</h3>
+          <div>
+            <span class="token-count" id="token-count">~0 Tokens</span>
+            <button class="secondary-btn" style="padding: 0.4em 0.8em; margin-left: 10px;" onclick="copyOutput()">Copy</button>
+          </div>
+        </div>
+        <pre id="output-text"></pre>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { GoogleGenerativeAI } from "@google/generative-ai";
+
+    let activeTab = 'persona';
+    let currentOutput = '';
+    // Store an array of generated items for the Lorebook
+    let lorebookEntries = [];
+
+    window.switchTab = function(tab) {
+      activeTab = tab;
+      document.getElementById('tab-persona').classList.toggle('active', tab === 'persona');
+      document.getElementById('tab-lorebook').classList.toggle('active', tab === 'lorebook');
+      
+      document.getElementById('input-label').innerText = tab === 'persona' ? 'Raw Character Text' : 'Raw World Lore Text';
+      document.getElementById('generate-btn').innerText = tab === 'persona' ? 'Generate Persona' : 'Generate Lorebook';
+      document.getElementById('output-title').innerText = tab === 'persona' ? 'Generated Persona' : 'Generated Lorebook';
+      
+      const showJsonButtons = tab === 'lorebook';
+      document.getElementById('export-btn').style.display = showJsonButtons ? 'block' : 'none';
+      document.getElementById('import-btn').style.display = showJsonButtons ? 'block' : 'none';
+      
+      renderOutput();
+    };
+
+    window.generateContent = async function() {
+      const apiKey = document.getElementById('api-key').value;
+      const text = document.getElementById('input-text').value;
+      const errorMsg = document.getElementById('error-msg');
+      const generateBtn = document.getElementById('generate-btn');
+
+      if (!apiKey) {
+        showError('Please provide a Gemini API key.');
+        return;
+      }
+      if (!text) {
+        showError('Please provide some raw text to condense.');
+        return;
+      }
+
+      showError('');
+      generateBtn.disabled = true;
+      generateBtn.innerText = 'Condensing...';
+
+      try {
+        const genAI = new GoogleGenerativeAI(apiKey);
+        const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+        let prompt = '';
+
+        if (activeTab === 'persona') {
+          prompt = `
+You are an expert AI roleplay bot profile creator for "Dreamjourney".
+Your task is to analyze the following raw text and extract/condense the specific traits required for a character profile.
+You MUST output the result as clean text formatted with the following headers EXACTLY.
+Be concise but descriptive. The total output should be dense and informative but respect a token limit of ~2500 tokens.
+
+Required format:
+
+[Persona]
+Age/Height/Build: 
+Appearance: 
+Fashion: 
+Voice: 
+Background: 
+Current Role: 
+Drives: 
+Loves: 
+Hates: 
+Obsessed with: 
+Fears: 
+
+[Traits]
+Mannerisms: 
+Habits: 
+Personality Traits: 
+Speech Pattern: 
+Scent: 
+
+Raw Text:
+${text}
+`;
+        } else {
+          prompt = `
+You are an expert lorebook writer for "Dreamjourney" AI roleplay bots.
+Your task is to analyze the raw text and condense it into a highly efficient lorebook.
+You MUST condense the information into simple adjectives, nouns, or short labels to ensure minimal token usage (strict 2500 token limit).
+Because lorebook entries cross-reference each other, you MUST provide a list of comma-separated "Tags" for each entry so the system can link them.
+
+Format your response EXACTLY like this for each category found in the text (only include categories that apply):
+
+[Locations]
+Name: (Location Name)
+Tags: (comma, separated, tags)
+[Adjacent to] (brief labels)
+[Lighting, Atmosphere, Architecture] (brief labels)
+[Crowd variety] (brief labels)
+[Significance to person or story] (brief labels)
+[Important characters tied/mentioned] (brief labels)
+
+[Characters]
+Name: (Character Name)
+Tags: (comma, separated, tags)
+[Persona] (condensed age, appearance, background labels)
+[Traits] (condensed mannerisms, habits, personality labels)
+
+[Objects]
+Name: (Object Name)
+Tags: (comma, separated, tags)
+[Appearance] (brief labels)
+[Significance] (brief labels)
+[Location] (brief labels)
+
+[Events]
+Name: (Event Name)
+Tags: (comma, separated, tags)
+[Event] (brief summary labels)
+[Purpose] (brief labels)
+[Vibes] (brief labels)
+[Approximate timing] (brief labels)
+
+[Plot Points]
+Name: (Plot Point Name)
+Tags: (comma, separated, tags)
+[Memory] (brief labels)
+[Important past] (brief labels)
+[Magical theory] (brief labels)
+[World Building] (brief labels)
+
+[Others]
+Name: (Other Entry Name)
+Tags: (comma, separated, tags)
+(Condensed adjectives/labels describing it)
+
+Raw Text:
+${text}
+`;
+        }
+
+        const result = await model.generateContent(prompt);
+        const responseText = result.response.text();
+
+        if (activeTab === 'lorebook') {
+          lorebookEntries.push(responseText);
+          currentOutput = lorebookEntries.join('\n\n---\n\n');
+        } else {
+          currentOutput = responseText;
+        }
+
+        renderOutput();
+      } catch (err) {
+        console.error(err);
+        showError('Error generating content. Please check your API key and try again.');
+      } finally {
+        generateBtn.disabled = false;
+        generateBtn.innerText = activeTab === 'persona' ? 'Generate Persona' : 'Generate Lorebook';
+      }
+    };
+
+    window.copyOutput = function() {
+      navigator.clipboard.writeText(currentOutput);
+    };
+
+    window.exportJson = function() {
+      if (lorebookEntries.length === 0) {
+        showError("No lorebook entries to export.");
+        return;
+      }
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(lorebookEntries, null, 2));
+      const downloadAnchorNode = document.createElement('a');
+      downloadAnchorNode.setAttribute("href", dataStr);
+      downloadAnchorNode.setAttribute("download", "dreamjourney_lorebook.json");
+      document.body.appendChild(downloadAnchorNode);
+      downloadAnchorNode.click();
+      downloadAnchorNode.remove();
+    };
+
+    window.importJson = function(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const contents = JSON.parse(e.target.result);
+          if (Array.isArray(contents)) {
+            lorebookEntries = contents;
+            currentOutput = lorebookEntries.join('\n\n---\n\n');
+            renderOutput();
+            document.getElementById('input-text').value = '';
+            showError("");
+          } else {
+            showError("Invalid JSON format. Expected an array of entries.");
+          }
+        } catch (err) {
+          showError("Failed to parse JSON file.");
+        }
+        event.target.value = ''; // reset file input
+      };
+      reader.readAsText(file);
+    };
+
+    function renderOutput() {
+      const outputSection = document.getElementById('output-section');
+      if (activeTab === 'persona') {
+        if (!currentOutput && lorebookEntries.length > 0) {
+           outputSection.style.display = 'none';
+        } else if (currentOutput) {
+           document.getElementById('output-text').innerText = currentOutput;
+           document.getElementById('token-count').innerText = `~${Math.ceil(currentOutput.length / 4)} Tokens`;
+           outputSection.style.display = 'block';
+        } else {
+           outputSection.style.display = 'none';
+        }
+      } else {
+        if (lorebookEntries.length > 0) {
+          currentOutput = lorebookEntries.join('\n\n---\n\n');
+          document.getElementById('output-text').innerText = currentOutput;
+          document.getElementById('token-count').innerText = `~${Math.ceil(currentOutput.length / 4)} Tokens`;
+          outputSection.style.display = 'block';
+        } else {
+          outputSection.style.display = 'none';
+        }
+      }
+    }
+
+    function showError(msg) {
+      const el = document.getElementById('error-msg');
+      if (msg) {
+        el.innerText = msg;
+        el.style.display = 'block';
+      } else {
+        el.style.display = 'none';
+      }
+    }
+  </script>
+</body>
+</html>
